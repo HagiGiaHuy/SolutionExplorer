@@ -1,0 +1,313 @@
+{
+  "name": "solution-explorer",
+  "displayName": "Solution Explorer",
+  "description": "VS2022-style Solution Explorer for .sln-based C++ solutions in VSCode",
+  "version": "0.1.1",
+  "publisher": "giahuy",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onCommand:solutionExplorer.selectSolution",
+    "onView:solutionExplorer.tree",
+    "onView:solutionExplorer.search",
+    "workspaceContains:**/*.sln"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "solutionExplorerContainer",
+          "title": "Solution Explorer",
+          "icon": "$(list-tree)"
+        }
+      ]
+    },
+    "views": {
+      "solutionExplorerContainer": [
+        {
+          "type": "webview",
+          "id": "solutionExplorer.search",
+          "name": "Search",
+          "initialSize": 1
+        },
+        {
+          "type": "tree",
+          "id": "solutionExplorer.tree",
+          "name": "Solution",
+          "initialSize": 100
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "solutionExplorer.tree",
+        "contents": "No solution loaded.\n[Open Solution...](command:solutionExplorer.selectSolution)",
+        "when": "!solutionExplorer.loaded"
+      }
+    ],
+    "commands": [
+      {
+        "command": "solutionExplorer.selectSolution",
+        "title": "Solution Explorer: Open Solution..."
+      },
+      {
+        "command": "solutionExplorer.changeSolution",
+        "title": "Change Solution...",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "solutionExplorer.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "solutionExplorer.revealFile",
+        "title": "Show File in Solution Explorer",
+        "icon": "$(target)"
+      },
+      {
+        "command": "solutionExplorer.scopeToThis",
+        "title": "Scope to This"
+      },
+      {
+        "command": "solutionExplorer.clearScope",
+        "title": "Clear Scope",
+        "icon": "$(close)"
+      },
+      {
+        "command": "solutionExplorer.search",
+        "title": "Search Files...",
+        "icon": "$(search)"
+      },
+      {
+        "command": "solutionExplorer.clearSearch",
+        "title": "Clear Search",
+        "icon": "$(search-stop)"
+      },
+      {
+        "command": "solutionExplorer.openFile",
+        "title": "Open"
+      },
+      {
+        "command": "solutionExplorer.openToSide",
+        "title": "Open to the Side"
+      },
+      {
+        "command": "solutionExplorer.revealInOS",
+        "title": "Reveal in File Explorer"
+      },
+      {
+        "command": "solutionExplorer.openInTerminal",
+        "title": "Open in Integrated Terminal"
+      },
+      {
+        "command": "solutionExplorer.copyPath",
+        "title": "Copy Path"
+      },
+      {
+        "command": "solutionExplorer.copyRelativePath",
+        "title": "Copy Relative Path"
+      },
+      {
+        "command": "solutionExplorer.compileFile",
+        "title": "Compile"
+      },
+      {
+        "command": "solutionExplorer.buildProject",
+        "title": "Build Only"
+      },
+      {
+        "command": "solutionExplorer.rebuildProject",
+        "title": "Rebuild Only"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "solutionExplorer.search",
+          "when": "view == solutionExplorer.tree",
+          "group": "navigation@1"
+        },
+        {
+          "command": "solutionExplorer.clearSearch",
+          "when": "view == solutionExplorer.tree && solutionExplorer.searchActive",
+          "group": "navigation@2"
+        },
+        {
+          "command": "solutionExplorer.clearScope",
+          "when": "view == solutionExplorer.tree && solutionExplorer.scoped",
+          "group": "navigation@3"
+        },
+        {
+          "command": "solutionExplorer.changeSolution",
+          "when": "view == solutionExplorer.tree",
+          "group": "navigation@4"
+        },
+        {
+          "command": "solutionExplorer.refresh",
+          "when": "view == solutionExplorer.tree",
+          "group": "navigation@5"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "solutionExplorer.openFile",
+          "when": "view == solutionExplorer.tree && viewItem =~ /file/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "solutionExplorer.openToSide",
+          "when": "view == solutionExplorer.tree && viewItem =~ /file/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "solutionExplorer.revealInOS",
+          "when": "view == solutionExplorer.tree && (viewItem =~ /file/ || viewItem == project)",
+          "group": "navigation_os@1"
+        },
+        {
+          "command": "solutionExplorer.openInTerminal",
+          "when": "view == solutionExplorer.tree && (viewItem =~ /file/ || viewItem == project)",
+          "group": "navigation_os@2"
+        },
+        {
+          "command": "solutionExplorer.scopeToThis",
+          "when": "view == solutionExplorer.tree && (viewItem == project || viewItem == filter)",
+          "group": "scope@1"
+        },
+        {
+          "command": "solutionExplorer.revealFile",
+          "when": "view == solutionExplorer.tree && viewItem =~ /file/",
+          "group": "scope@2"
+        },
+        {
+          "command": "solutionExplorer.copyPath",
+          "when": "view == solutionExplorer.tree && (viewItem =~ /file/ || viewItem == project || viewItem == filter)",
+          "group": "copy@1"
+        },
+        {
+          "command": "solutionExplorer.copyRelativePath",
+          "when": "view == solutionExplorer.tree && (viewItem =~ /file/ || viewItem == project || viewItem == filter)",
+          "group": "copy@2"
+        },
+        {
+          "command": "solutionExplorer.compileFile",
+          "when": "view == solutionExplorer.tree && viewItem == cppfile",
+          "group": "build@1"
+        },
+        {
+          "command": "solutionExplorer.buildProject",
+          "when": "view == solutionExplorer.tree && viewItem == project",
+          "group": "build@1"
+        },
+        {
+          "command": "solutionExplorer.rebuildProject",
+          "when": "view == solutionExplorer.tree && viewItem == project",
+          "group": "build@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "solutionExplorer.revealFile",
+          "when": "solutionExplorer.loaded",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "solutionExplorer.revealFile",
+          "when": "solutionExplorer.loaded",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "solutionExplorer.scopeToThis",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.openFile",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.openToSide",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.revealInOS",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.openInTerminal",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.copyRelativePath",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.clearScope",
+          "when": "solutionExplorer.scoped"
+        },
+        {
+          "command": "solutionExplorer.compileFile",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.buildProject",
+          "when": "false"
+        },
+        {
+          "command": "solutionExplorer.rebuildProject",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Solution Explorer",
+      "properties": {
+        "solutionExplorer.devenvPath": {
+          "type": "string",
+          "default": "",
+          "description": "Full path to devenv.com (e.g. C:\\...\\IDE\\devenv.com). Leave empty to rely on the system PATH."
+        },
+        "solutionExplorer.clPath": {
+          "type": "string",
+          "default": "",
+          "description": "Full path to cl.exe (e.g. C:\\...\\VC\\Tools\\MSVC\\...\\cl.exe). Leave empty to rely on the system PATH."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "solutionExplorer.revealFile",
+        "key": "alt+shift+l",
+        "when": "editorFocus && solutionExplorer.loaded"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.config.js",
+    "watch": "node esbuild.config.js --watch",
+    "compile-tests": "tsc -p ./",
+    "typecheck": "tsc --noEmit -p ./"
+  },
+  "dependencies": {
+    "sax": "^1.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/sax": "^1.2.7",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.4.0"
+  }
+}
